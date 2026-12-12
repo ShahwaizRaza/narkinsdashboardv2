@@ -247,6 +247,71 @@ def cache_status():
         "cache_duration_seconds": CACHE_DURATION,
         "caches": status
     })
+    
+#--------------------
+# ---------- YTD (separate from the 1-month data) ----------
+YTD_CACHE_DURATION = 1800  # 30 minutes
+ytd_cache = {"data": None, "time": None, "fy_start": None}
+
+def get_fiscal_year_start(today=None):
+    """Fiscal year runs July 1 to June 30."""
+    today = today or date.today()
+    start_year = today.year if today.month >= 7 else today.year - 1
+    return date(start_year, 7, 1)
+
+def fetch_ytd_total():
+    """Fetch July 1 -> today for the branches in REPORTS and return the totals."""
+    config = REPORTS["ProductDateWiseSale"]
+    today = date.today()
+    fy_start = get_fiscal_year_start(today)
+    branch_ids = list(dict.fromkeys(config["branchIds"]))  # removes the duplicate 25762
+
+    payload = {
+        "fromDate": fy_start.strftime("%Y-%m-%d"),
+        "endDate": today.strftime("%Y-%m-%d"),
+        "branchIds": branch_ids,
+        "ascending": True,
+        "orderBy": "Date"
+    }
+
+    for attempt in range(3):
+        try:
+            response = requests.post(config["url"], headers=HEADERS, json=payload, timeout=90)
+            if response.status_code == 200:
+                rows = response.json()
+                if isinstance(rows, list):
+                    return {
+                        "ytdSales": round(sum((r.get("includingTaxAmount") or 0) for r in rows)),
+                        "ytdUnits": round(sum((r.get("soldQuantity") or 0) for r in rows)),
+                        "fiscalYear": f"{fy_start.year}-{str(fy_start.year + 1)[-2:]}",
+                        "fromDate": payload["fromDate"],
+                        "toDate": payload["endDate"],
+                    }
+            else:
+                print(f"YTD HTTP error: {response.status_code} {response.text[:200]}")
+        except requests.exceptions.RequestException as e:
+            print(f"YTD request error: {e}")
+        time.sleep(2)
+    return None
+
+@app.route('/api/ytd', methods=['GET'])
+def get_ytd():
+    now = datetime.now()
+    fy_start = get_fiscal_year_start()
+
+    if (ytd_cache["data"] is not None
+            and ytd_cache["fy_start"] == fy_start
+            and (now - ytd_cache["time"]).total_seconds() < YTD_CACHE_DURATION):
+        return jsonify(ytd_cache["data"])
+
+    result = fetch_ytd_total()
+    if result is None:
+        if ytd_cache["data"] is not None and ytd_cache["fy_start"] == fy_start:
+            return jsonify(ytd_cache["data"])  # stale fallback
+        return jsonify({"error": "Failed to fetch YTD"}), 500
+
+    ytd_cache.update(data=result, time=now, fy_start=fy_start)
+    return jsonify(result)
 
 if __name__ == '__main__':
     print("""

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useYTD } from './hooks/useYTD';
 import { useSalesData } from './hooks/useSalesData';
 import Header from './components/Header';
 import KPICard from './components/KPICard';
@@ -26,6 +27,9 @@ import {
 
 function App() {
   const { data, loading, error, lastUpdated, refetch } = useSalesData();
+
+  const { data, loading, error, lastUpdated, refetch } = useSalesData();
+  const ytdSales = useYTD();
 
   if (loading && data.length === 0) {
     return <LoadingSpinner />;
@@ -90,6 +94,7 @@ function App() {
           <KPICard title="Today's Units" value={todaysUnits} />
           <KPICard title="Monthly Sales" value={monthlySales} isCurrency={true} />
           <KPICard title="Total Units Sold" value={totalUnitsSold} />
+          <KPICard title="FY 2026-27 YTD Sales" value={ytdSales ?? 0} isCurrency={false} />
         </div>
 
         {/* Today's Sale Section - 2 columns */}
