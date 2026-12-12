@@ -26,7 +26,6 @@ import {
 } from './utils/dataProcessing';
 
 function App() {
-  const { data, loading, error, lastUpdated, refetch } = useSalesData();
 
   const { data, loading, error, lastUpdated, refetch } = useSalesData();
   const ytdSales = useYTD();
@@ -89,7 +88,7 @@ function App() {
         />
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
           <KPICard title="Today's Sales" value={todaysSales} isCurrency={true} />
           <KPICard title="Today's Units" value={todaysUnits} />
           <KPICard title="Monthly Sales" value={monthlySales} isCurrency={true} />

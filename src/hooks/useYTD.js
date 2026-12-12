@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-const API_BASE = 'http://localhost:5000'; // use the SAME base URL that useSalesData uses
+const API_BASE = '';
 
 export function useYTD() {
   const [ytd, setYtd] = useState(null);
