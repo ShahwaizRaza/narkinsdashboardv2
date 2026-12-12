@@ -88,12 +88,12 @@ function App() {
         />
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
           <KPICard title="Today's Sales" value={todaysSales} isCurrency={true} />
           <KPICard title="Today's Units" value={todaysUnits} />
           <KPICard title="Monthly Sales" value={monthlySales} isCurrency={true} />
           <KPICard title="Total Units Sold" value={totalUnitsSold} />
-          <KPICard title="FY 2026-27 YTD Sales" value={ytdSales ?? 0} isCurrency={false} />
+          <KPICard title="FY YTD Sales" value={ytdSales ?? 0} isCurrency={false} />
         </div>
 
         {/* Today's Sale Section - 2 columns */}
